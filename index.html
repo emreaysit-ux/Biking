@@ -162,7 +162,7 @@ body.touch .keys{display:none}
   <div class="kick">BIKE PARK · DOWNHILL</div>
   <h1>Pedal <span>Rush</span></h1>
   <label>Choose a map</label>
-  <div class="maps"><button data-m="forest"><b>SAWTOOTH LINE</b><small>Forest trail</small></button><button data-m="city"><b>OLD TOWN STAIRS</b><small>City at dusk</small></button><button data-m="snow"><b>SNOW PARK</b><small>Ski resort</small></button><button data-m="desert"><b>RED CANYON</b><small>Desert canyon</small></button><button data-m="volcano"><b>LAVA PEAK</b><small>Volcano</small></button><button data-m="neon"><b>NEON CITY</b><small>Synthwave night</small></button><button data-m="candy"><b>CANDY LAND</b><small>Sweet world</small></button><button data-m="moon"><b>MOON BASE</b><small>Low gravity</small></button></div>
+  <div class="maps"><button data-m="forest"><b>SAWTOOTH LINE</b><small>Forest trail</small></button><button data-m="city"><b>OLD TOWN STAIRS</b><small>City at dusk</small></button><button data-m="snow"><b>SNOW PARK</b><small>Ski resort</small></button><button data-m="desert"><b>RED CANYON</b><small>Desert canyon</small></button><button data-m="volcano"><b>VOLCANO PEAK</b><small>Volcano</small></button><button data-m="neon"><b>NEON CITY</b><small>Synthwave night</small></button><button data-m="candy"><b>CANDY LAND</b><small>Sweet world</small></button><button data-m="moon"><b>MOON BASE</b><small>Low gravity</small></button></div>
   <div class="trail"><span id="tmap"></span><span id="tlen"></span><span id="tchips" style="display:contents"></span></div>
   <p id="best"></p>
   <label for="nm">Your name</label>
@@ -235,7 +235,7 @@ const MAPS={
   city:{name:'OLD TOWN STAIRS',sub:'Old town at dusk',chips:['OLD TOWN','STAIRCASES','7 RAMPS'],start:'OLD TOWN · DROP IN'},
   snow:{name:'SNOW PARK',sub:'Ski resort',chips:['SNOW','10 BIG JUMPS','SKI LIFT'],start:'SNOW PARK · DROP IN'},
   desert:{name:'RED CANYON',sub:'Desert canyon',chips:['DESERT','8 BIG RAMPS','CACTI'],start:'RED CANYON · DROP IN'},
-  volcano:{name:'LAVA PEAK',sub:'Volcano',chips:['VOLCANO','LAVA = BAIL','7 RAMPS'],start:'LAVA PEAK · DROP IN'},
+  volcano:{name:'VOLCANO PEAK',sub:'Volcano',chips:['VOLCANO','7 RAMPS','ASH'],start:'VOLCANO PEAK · DROP IN'},
   neon:{name:'NEON CITY',sub:'Synthwave night',chips:['NEON','9 RAMPS','NIGHT'],start:'NEON CITY · DROP IN'},
   candy:{name:'CANDY LAND',sub:'Sweet world',chips:['CANDY','9 RAMPS','LOLLIPOPS'],start:'CANDY LAND · DROP IN'},
   moon:{name:'MOON BASE',sub:'Low gravity',chips:['MOON','LOW GRAVITY','8 RAMPS'],start:'MOON BASE · DROP IN'}
@@ -252,7 +252,8 @@ function nearHint(x,z,h){let bi=h,bd=1e18;const a=Math.max(0,h-40),b=Math.min(N-
 function nearCoarse(x,z){let bi=0,bd=1e18;for(let i=0;i<N;i+=6){const p=P[i],d=(p.x-x)**2+(p.z-z)**2;if(d<bd){bd=d;bi=i;}}return bi;}
 const lerpY=(A,i,al)=>al>=0?A[i]+al*((i<N-1?A[i+1]:A[i])-A[i]):A[i]+al*(A[i]-(i>0?A[i-1]:A[i]));
 function surf(x,z,hint){
-  const i=hint==null?nearAll(x,z,2):nearHint(x,z,hint);
+  let i=hint==null?nearAll(x,z,2):nearHint(x,z,hint);
+  if(hint!=null&&i>=0&&(P[i].x-x)**2+(P[i].z-z)**2>900){const j=nearAll(x,z,4);i=j>=0?j:nearCoarse(x,z);}
   if(i<0)return {y:FOLLOW?Y[nearCoarse(x,z)]+0.2:Tb(x,z),i:-1,lat:99,trail:false,log:false};
   const p=P[i],rx=x-p.x,rz=z-p.z,lat=rx*p.nx+rz*p.nz,al=clamp(rx*p.dx+rz*p.dz,-1,1),aw=Math.abs(lat);
   const bank=BANK[i];
@@ -367,7 +368,7 @@ const personG=merge([[tr(new T.BoxGeometry(0.34,0.85,0.22),0,0.43,0),'#33353d'],
 
 /* ---------- map: forest ---------- */
 function buildForest(){
-  HW=2.6;WALL=24;CRR=[0.012,0.075];FOLLOW=false;seed=4242;
+  HW=2.6;WALL=135;CRR=[0.012,0.075];FOLLOW=false;seed=4242;
   makePath([[45,0],[70,0.55],[55,-1.25],[60,0.9],[90,0.05],[60,-1.55],[55,1.35],[95,0.15],[70,-0.95],[60,1.75],[60,-1.2],[60,1.0],[70,-1.5],[60,0.6],[50,0],[60,-1.0],[60,1.3],[80,-0.4],[60,1.15],[55,-1.35],[60,0.3],[70,0]],12);
   Tb=(x,z)=>-0.34*z+0.04*x+7*Math.sin(x*0.013+1)*Math.cos(z*0.011)+3*Math.sin(x*0.041+z*0.023)+1.1*Math.sin(x*0.11)*Math.sin(z*0.09);
   baseY(0.085,18);addKickers([0.12,0.22,0.33,0.43,0.63,0.75,0.87],2.3,9);
@@ -394,7 +395,7 @@ function buildForest(){
     const px=x+(rnd()-0.5)*6,pz=z+(rnd()-0.5)*6,s=surf(px,pz),aw=Math.abs(s.lat);
     if(aw<HW+2.6)continue;const y=s.y-0.2;
     if(aw<55){const r=rnd();
-      if(r<0.58){const t={x:px,y,z:pz,s:0.75+rnd()*0.7,ry:rnd()*6};pines.push(t);if(aw<HW+10)addObst(px,pz,0.75*t.s);}
+      if(r<0.58){const t={x:px,y,z:pz,s:0.75+rnd()*0.7,ry:rnd()*6};pines.push(t);addObst(px,pz,0.75*t.s);}
       else if(r<0.64)dead.push({x:px,y,z:pz,s:0.8+rnd()*0.5,ry:rnd()*6});
       else if(r<0.8)bush.push({x:px,y:y+0.3,z:pz,s:0.6+rnd()*0.9,ry:rnd()*6});
       else if(r<0.86)rocks.push({x:px,y,z:pz,s:0.4+rnd()*1.0,sy:0.3+rnd()*0.6,ry:rnd()*6});
@@ -478,7 +479,7 @@ function buildCity(){
 
 /* ---------- map: snow park ---------- */
 function buildSnow(){
-  HW=6;WALL=45;CRR=[0.01,0.05];FOLLOW=false;seed=9001;
+  HW=6;WALL=155;CRR=[0.01,0.05];FOLLOW=false;seed=9001;
   makePath([[70,0],[120,0.7],[110,-1.0],[120,0.9],[100,-0.6],[130,0.5],[120,-1.1],[110,1.0],[140,-0.4],[120,0.8],[110,-1.0],[130,0.6],[120,-0.7],[140,0.3],[110,-0.5],[120,0.9],[100,-0.8],[120,0.2],[130,-0.4],[90,0]],18);
   Tb=(x,z)=>-0.3*z+0.03*x+10*Math.sin(x*0.009+1)*Math.cos(z*0.008)+4*Math.sin(x*0.03+z*0.02);
   baseY(0.11,26);BANK=BANK.map(b=>b*0.5);
@@ -498,7 +499,7 @@ function buildSnow(){
   const far=merge([[tr(new T.ConeGeometry(2.4,9,6),0,4.5,0),'#2a5636'],[tr(new T.ConeGeometry(1.2,3,6),0,7.6,0),'#f4f8fc']]);
   const near=[],farL=[];
   for(let x=minX-166;x<maxX+166;x+=9)for(let z=minZ-166;z<maxZ+166;z+=9){const px=x+(rnd()-0.5)*8,pz=z+(rnd()-0.5)*8,s=surf(px,pz),aw=Math.abs(s.lat);if(aw<HW+6)continue;
-    const r=rnd();if(aw<60&&r<0.22){const t={x:px,y:s.y-0.2,z:pz,s:0.8+rnd()*0.7,ry:rnd()*6};near.push(t);if(aw<HW+12)addObst(px,pz,0.75*t.s);}else if(aw>=60&&r<0.3)farL.push({x:px,y:s.y-0.2,z:pz,s:0.8+rnd()*0.8,ry:rnd()*6});}
+    const r=rnd();if(aw<60&&r<0.22){const t={x:px,y:s.y-0.2,z:pz,s:0.8+rnd()*0.7,ry:rnd()*6};near.push(t);addObst(px,pz,0.75*t.s);}else if(aw>=60&&r<0.3)farL.push({x:px,y:s.y-0.2,z:pz,s:0.8+rnd()*0.8,ry:rnd()*6});}
   inst(spine,near,true,true,null,0.0022);inst(far,farL,false,true,null,0.0018);
   // chalets: village at the bottom, a few along the slope and beside the jumps
   const chG=merge([[tr(new T.BoxGeometry(9,5,7),0,2.5,0),'#6b4a30'],[tr(new T.BoxGeometry(9.4,0.4,1.4),0,3.2,4.1),'#4a3220'],[tr(new T.BoxGeometry(1.4,1.6,0.1),-2,2.2,3.56),'#ffd58a'],[tr(new T.BoxGeometry(1.4,1.6,0.1),2,2.2,3.56),'#ffd58a']]);
@@ -544,7 +545,7 @@ function trackTex(base,spots,lines){return texN(128,256,(x)=>{x.fillStyle=base;x
 
 /* Red Canyon */
 function buildDesert(){
-  HW=4;WALL=22;CRR=[0.012,0.06];FOLLOW=false;seed=1312;
+  HW=4;WALL=145;CRR=[0.012,0.06];FOLLOW=false;seed=1312;
   makePath(genSEG(2150,70,130,0.5,1.15,40,90),14);
   Tb=(x,z)=>-0.27*z+0.035*x+9*Math.sin(x*0.011+0.5)*Math.cos(z*0.009)+2.5*Math.sin(x*0.05+z*0.03);
   baseY(0.09,20);addKickers([0.07,0.17,0.28,0.39,0.5,0.62,0.74,0.86],2.8,11);finishPath();
@@ -554,16 +555,16 @@ function buildDesert(){
   terrain(160,(c,x,z,aw)=>{const n=Math.sin(x*0.08+z*0.05)+Math.sin(x*0.03-z*0.07);c.copy(SA[(Math.floor(n*2)+8)%4]);if(aw<HW+3)c.lerp(TR,sstep(HW+3,HW,aw)*0.7);},190);
   strip(0,N-1,HW+0.4,6,(i,lat)=>Y[i]+BANK[i]*lat+0.04,trackTex('#c68a55',['#b57a47','#d39a64','#a86f3f','#dba870'],'rgba(120,70,40,.35)'),6);
   const layer=texN(64,128,(x)=>{const C=['#b5532f','#c96a3c','#a94a2a','#d4834f','#9c4026','#c25e34'];for(let y=0;y<128;y+=8){x.fillStyle=C[(y/8)%6];x.fillRect(0,y,64,8);}for(let i=0;i<300;i++){x.fillStyle='rgba(60,20,10,.15)';x.fillRect(rnd()*64,rnd()*128,2,2);}});
-  const mesas=[];scatter(26,HW+12,140,0.55,(x,y,z,aw)=>{const w=14+rnd()*26,d=14+rnd()*26,h=(aw<40?14:22)+rnd()*36;mesas.push({x,y:y-8+h/2,z,ry:rnd()*3,sx:w,sy:h+8,sz:d,c:'#ffffff'});if(aw<WALL+10)addObst(x,z,Math.min(w,d)/2);});
+  const mesas=[];scatter(26,HW+12,140,0.55,(x,y,z,aw)=>{const w=14+rnd()*26,d=14+rnd()*26,h=(aw<40?14:22)+rnd()*36;mesas.push({x,y:y-8+h/2,z,ry:rnd()*3,sx:w,sy:h+8,sz:d,c:'#ffffff'});addObst(x,z,Math.min(w,d)/2);});
   inst(boxG,mesas,true,false,new T.MeshLambertMaterial({map:layer}));
   const cact=merge([[tr(new T.CylinderGeometry(0.32,0.38,6,8),0,3,0),'#4f8a3a'],[tr(new T.CylinderGeometry(0.2,0.2,1.6,7).rotateZ(PI/2),-0.8,2.8,0),'#4f8a3a'],[tr(new T.CylinderGeometry(0.2,0.2,2,7),-1.55,3.7,0),'#4f8a3a'],[tr(new T.CylinderGeometry(0.18,0.18,1.2,7).rotateZ(PI/2),0.7,3.6,0),'#4f8a3a'],[tr(new T.CylinderGeometry(0.18,0.18,1.6,7),1.25,4.3,0),'#4f8a3a']]);
-  const cs=[],rocks=[];scatter(9,HW+3,70,0.32,(x,y,z,aw)=>{const s=0.6+rnd()*0.6;if(rnd()<0.6){cs.push({x,y:y-0.2,z,s,ry:rnd()*6});if(aw<HW+10)addObst(x,z,0.45*s);}else rocks.push({x,y:y-0.2,z,s:0.4+rnd()*1.3,sy:0.3+rnd()*0.6,ry:rnd()*6});});
+  const cs=[],rocks=[];scatter(9,HW+3,70,0.32,(x,y,z,aw)=>{const s=0.6+rnd()*0.6;if(rnd()<0.6){cs.push({x,y:y-0.2,z,s,ry:rnd()*6});addObst(x,z,0.45*s);}else rocks.push({x,y:y-0.2,z,s:0.4+rnd()*1.3,sy:0.3+rnd()*0.6,ry:rnd()*6});});
   inst(cact,cs,true,true);inst(merge([[new T.DodecahedronGeometry(1,0),'#b06a45']]),rocks,true,true);
   kickSigns();rampDeco(2.2,'#9a7048');gate(10,MAPS.desert.start,'#ffb347');gate(FIN,'FINISH','#e8662a');trapGate(0xff7a1a);
 }
 /* Lava Peak */
 function buildVolcano(){
-  HW=3.2;WALL=30;CRR=[0.012,0.07];FOLLOW=false;LAVA=true;seed=666;
+  HW=3.2;WALL=150;CRR=[0.012,0.07];FOLLOW=false;seed=666;
   makePath(genSEG(2050,50,85,0.8,1.45,30,70),10);
   Tb=(x,z)=>-0.32*z+0.04*x+6*Math.sin(x*0.017)*Math.cos(z*0.013)+2*Math.sin(x*0.07+z*0.05);
   baseY(0.1,16);addKickers([0.08,0.2,0.33,0.46,0.6,0.74,0.87],2.5,10);finishPath();
@@ -571,16 +572,7 @@ function buildVolcano(){
   const BR=['#2a2422','#332b28','#231e1c','#3a2d27'].map(c=>new T.Color(c)),ASH=new T.Color('#55504c');
   const tm=terrain(170,(c,x,z,aw)=>{const n=Math.sin(x*0.09+z*0.06)+Math.sin(x*0.04-z*0.08);c.copy(BR[(Math.floor(n*2)+8)%4]);if(aw<HW+3)c.lerp(ASH,sstep(HW+3,HW,aw)*0.8);},120);
   strip(0,N-1,HW+0.4,6,(i,lat)=>Y[i]+BANK[i]*lat+0.04,trackTex('#5a5450',['#4a4440','#6a625c','#3c3632','#726a63'],'rgba(30,25,22,.4)'),6);
-  edgeLines(HW+0.5,0.06,0xff6a1a);
-  const lavaTex=texN(128,128,(x)=>{x.fillStyle='#ff5a0a';x.fillRect(0,0,128,128);for(let i=0;i<260;i++){x.fillStyle=['#ffb020','#ff2a00','#ffd060','#c81e00'][i%4];x.beginPath();x.arc(rnd()*128,rnd()*128,2+rnd()*9,0,TAU);x.fill();}},[3,3]);
-  const lavaMat=new T.MeshBasicMaterial({map:lavaTex});
-  // lava rivers along both sides of the trail
-  for(const sd of [-1,1]){const pos=[],uv=[],idx=[],C=6;for(let i=0;i<N;i+=2){const p=P[i];for(let c=0;c<=C;c++){const l=sd*(HW+6+c*4),x=p.x+p.nx*l,z=p.z+p.nz*l;pos.push(x,surf(x,z,i).y+0.12,z);uv.push(l/8,i/8);}}
-    const R=Math.floor((N-1)/2);for(let r=0;r<R;r++)for(let c=0;c<C;c++){const a=r*(C+1)+c,b=a+C+1;idx.push(a,a+1,b,a+1,b+1,b);}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);const m=new T.Mesh(g,lavaMat);m.material.side=T.DoubleSide;W_(m);}
   const glowT=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(255,140,40,.9)');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
-  const gm=new T.SpriteMaterial({map:glowT,blending:T.AdditiveBlending,depthWrite:false,transparent:true});
-  for(let i=20;i<N;i+=26)for(const sd of [-1,1]){const [x,z]=side(i,sd*(HW+9+rnd()*14));const s=new T.Sprite(gm);s.position.set(x,surf(x,z).y+0.8,z);s.scale.set(9,4,1);W_(s);}
   const deadG=(()=>{const ps=[[tr(new T.CylinderGeometry(0.1,0.22,7,5),0,3.5,0),'#1a1412']];for(let k=0;k<5;k++){const b=new T.BoxGeometry(1.4-k*0.2,0.08,0.08);b.translate(0.6,0,0);b.rotateY(k*2.3);b.rotateZ(0.35);b.translate(0,2.5+k*0.9,0);ps.push([b,'#1a1412']);}return merge(ps);})();
   const dead=[],rocks=[];for(let i=8;i<N;i+=4){const sd=rnd()<0.5?-1:1,l=sd*(HW+1.2+rnd()*3.6),[x,z]=side(i,l),y=surf(x,z,i).y;if(rnd()<0.25)dead.push({x,y,z,s:0.7+rnd()*0.5,ry:rnd()*6});else if(rnd()<0.5)rocks.push({x,y:y-0.1,z,s:0.3+rnd()*0.7,sy:0.4+rnd()*0.5,ry:rnd()*6});}
   scatter(12,HW+32,160,0.25,(x,y,z)=>rocks.push({x,y:y-0.3,z,s:1+rnd()*3,sy:0.5+rnd()*0.8,ry:rnd()*6}));
@@ -591,13 +583,13 @@ function buildVolcano(){
   const crater=new T.Sprite(new T.SpriteMaterial({map:glowT,blending:T.AdditiveBlending,depthWrite:false,fog:false,transparent:true}));crater.position.set(cx,cy+330,cz);crater.scale.set(320,180,1);W_(crater);
   const smT=canvasTex(64,64,(x)=>{const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(60,50,50,.8)');g.addColorStop(1,'rgba(40,30,30,0)');x.fillStyle=g;x.fillRect(0,0,64,64);});
   const smoke=[];for(let k=0;k<14;k++){const s=new T.Sprite(new T.SpriteMaterial({map:smT,depthWrite:false,fog:false,transparent:true}));s.userData.t=k/14;W_(s);smoke.push(s);}
-  MAPTICK=(dt)=>{lavaTex.offset.y=(lavaTex.offset.y+dt*0.05)%1;lavaTex.offset.x=(lavaTex.offset.x+dt*0.013)%1;
+  MAPTICK=(dt)=>{
     for(const s of smoke){s.userData.t=(s.userData.t+dt*0.03)%1;const t=s.userData.t;s.position.set(cx+Math.sin(t*5)*40*t,cy+330+t*420,cz+t*90);const k=80+t*300;s.scale.set(k,k,1);s.material.opacity=0.9*(1-t);}};
   kickSigns();rampDeco(1.9,'#5a3a2a');gate(10,MAPS.volcano.start,'#ff6a1a','#1a1412');gate(FIN,'FINISH','#ffb020','#1a1412');trapGate(0xff6a1a);
 }
 /* Neon City */
 function buildNeon(){
-  HW=3.6;WALL=HW+1.6;CRR=[0.01,0.04];FOLLOW=false;seed=2077;
+  HW=3.6;WALL=185;CRR=[0.01,0.04];FOLLOW=false;seed=2077;
   makePath(genSEG(2200,70,110,0.6,1.15,40,80),14);
   Tb=(x,z)=>-0.22*z+0.03*x+3*Math.sin(x*0.012)*Math.cos(z*0.01);
   baseY(0.08,20);addKickers([0.06,0.15,0.25,0.35,0.45,0.55,0.66,0.77,0.88],2.6,10);finishPath();
@@ -613,7 +605,7 @@ function buildNeon(){
   for(const i of arcs){const p=P[i],a=new T.Mesh(new T.TorusGeometry(HW+2.2,0.16,8,36,PI),new T.MeshBasicMaterial({color:(i/90)%2?0xff3fa0:0x2ad6ff}));a.position.set(p.x,Y[i],p.z);a.rotation.y=p.h;W_(a);}
   // towers with glowing windows
   const win=canvasTex(64,128,(x)=>{x.fillStyle='#08040f';x.fillRect(0,0,64,128);for(let r=0;r<16;r++)for(let k=0;k<4;k++)if(rnd()<0.5){x.fillStyle=['#2ad6ff','#ff4fa0','#b47aff','#ffe14f'][(r+k)%4];x.fillRect(6+k*15,4+r*8,9,4);}});
-  const tw=[];scatter(30,HW+16,200,0.7,(x,y,z,aw)=>{const w=10+rnd()*16,h=30+rnd()*(aw<60?50:120);tw.push({x,y:y-10+h/2,z,ry:rnd()*3,sx:w,sy:h+10,sz:w,c:'#ffffff'});if(aw<WALL+12)addObst(x,z,w/2);});
+  const tw=[];scatter(30,HW+16,200,0.7,(x,y,z,aw)=>{const w=10+rnd()*16,h=30+rnd()*(aw<60?50:120);tw.push({x,y:y-10+h/2,z,ry:rnd()*3,sx:w,sy:h+10,sz:w,c:'#ffffff'});addObst(x,z,w/2);});
   inst(boxG,tw,false,false,new T.MeshBasicMaterial({map:win}));
   // synthwave sun
   const sunT=canvasTex(256,256,(x)=>{const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#ffe14f');g.addColorStop(1,'#ff2a8a');x.fillStyle=g;x.beginPath();x.arc(128,128,124,0,TAU);x.fill();x.globalCompositeOperation='destination-out';for(let k=0;k<7;k++){x.fillRect(0,150+k*15,256,3+k*1.4);}});
@@ -623,7 +615,7 @@ function buildNeon(){
 }
 /* Candy Land */
 function buildCandy(){
-  HW=3.4;WALL=24;CRR=[0.012,0.05];FOLLOW=false;seed=4321;
+  HW=3.4;WALL=145;CRR=[0.012,0.05];FOLLOW=false;seed=4321;
   makePath(genSEG(2100,50,90,0.7,1.4,30,70),11);
   Tb=(x,z)=>-0.25*z+0.03*x+6*Math.sin(x*0.02+1)*Math.cos(z*0.016)+2*Math.sin(x*0.06+z*0.04);
   baseY(0.09,18);addKickers([0.06,0.15,0.25,0.35,0.45,0.56,0.67,0.78,0.89],3.2,11);finishPath();
@@ -638,9 +630,9 @@ function buildCandy(){
   const stickG=tr(new T.CylinderGeometry(0.12,0.12,4,6),0,2,0),headG=tr(new T.SphereGeometry(1.4,16,10).scale(1,1,0.35),0,5.2,0);
   const sticks=[],heads=[],drops=[],canes=[],cones=[],scoops=[];
   scatter(8,HW+3,80,0.3,(x,y,z,aw)=>{const r=rnd(),ry=rnd()*6,s=0.8+rnd()*0.8;
-    if(r<0.35){sticks.push({x,y,z,s,ry,c:'#ffffff'});heads.push({x,y,z,s,ry,c:CC[Math.floor(rnd()*6)]});if(aw<HW+10)addObst(x,z,0.4*s);}
+    if(r<0.35){sticks.push({x,y,z,s,ry,c:'#ffffff'});heads.push({x,y,z,s,ry,c:CC[Math.floor(rnd()*6)]});addObst(x,z,0.4*s);}
     else if(r<0.6)drops.push({x,y:y-0.2,z,s:0.8+rnd()*1.2,ry,c:CC[Math.floor(rnd()*6)]});
-    else if(r<0.8){cones.push({x,y,z,s,ry,c:'#e9b46a'});scoops.push({x,y,z,s,ry,c:['#ffd6e8','#c8f5e1','#fff0b3','#6b3a22'][Math.floor(rnd()*4)]});if(aw<HW+10)addObst(x,z,0.5*s);}});
+    else if(r<0.8){cones.push({x,y,z,s,ry,c:'#e9b46a'});scoops.push({x,y,z,s,ry,c:['#ffd6e8','#c8f5e1','#fff0b3','#6b3a22'][Math.floor(rnd()*4)]});addObst(x,z,0.5*s);}});
   for(let i=12;i<N-4;i+=14){const sd=(i/14)%2?1:-1,[x,z]=side(i,sd*(HW+1.1));canes.push({x,y:surf(x,z,i).y,z,s:1,ry:rnd()*6,c:'#ffffff'});addObst(x,z,0.2);}
   inst(stickG,sticks,true,false,new T.MeshLambertMaterial());inst(headG,heads,true,false,new T.MeshLambertMaterial(),0.004);
   inst(new T.SphereGeometry(1,14,8,0,TAU,0,PI/2),drops,true,false,new T.MeshLambertMaterial());
@@ -651,7 +643,7 @@ function buildCandy(){
 }
 /* Moon Base */
 function buildMoon(){
-  HW=5;WALL=30;CRR=[0.01,0.04];FOLLOW=false;seed=1969;G=3.4;LV=8;
+  HW=5;WALL=165;CRR=[0.01,0.04];FOLLOW=false;seed=1969;G=3.4;LV=8;
   makePath(genSEG(2250,100,160,0.4,1.0,50,100),18);
   let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;for(const p of P){bx0=Math.min(bx0,p.x);bx1=Math.max(bx1,p.x);bz0=Math.min(bz0,p.z);bz1=Math.max(bz1,p.z);}
   const CR=[];for(let k=0;k<90;k++)CR.push([bx0-150+rnd()*(bx1-bx0+300),bz0-150+rnd()*(bz1-bz0+300),8+rnd()*40,1+rnd()*5]);
@@ -873,7 +865,7 @@ function ride(r,inp,dt){
   const ox=r.x,oz=r.z;r.x+=Math.sin(r.h)*r.v*dt;r.z+=Math.cos(r.h)*r.v*dt;
   let s=surf(r.x,r.z,r.idx);
   if(Math.abs(s.lat)>WALL){const p=P[s.i],k=WALL/Math.abs(s.lat);r.x=p.x+(r.x-p.x)*k;r.z=p.z+(r.z-p.z)*k;r.v*=FOLLOW?0.985:0.9;s=surf(r.x,r.z,s.i);}
-  r.idx=s.i;r.lat=s.lat;
+  r.idx=Math.abs(s.i-r.idx)<80?s.i:r.idx;r.lat=s.lat;
   if(LAVA&&!r.air&&r.crash<=0&&Math.abs(r.lat)>HW+5.6){r.crash=2;r.v=0;r.vy=0;r.crashTxt='TOO HOT!';r.flip=1.2;r.spin=0.4;if(r.obj)burst(r,30,3);}
   if(!r.air){
     const yPred=r.y+r.vy*dt-0.5*G*dt*dt;
