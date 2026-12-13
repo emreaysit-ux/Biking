@@ -6,7 +6,9 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const PUBLIC = path.join(__dirname, 'public');
+// The game can sit in a "public" folder or right next to this file.
+const PUBLIC = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
+const HIDDEN = new Set(['server.js', 'package.json', 'package-lock.json']);
 const MAX_ROOM = 16;
 const ROOM_RE = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
@@ -17,6 +19,7 @@ const server = http.createServer((req, res) => {
   let file = decodeURIComponent(url === '/' ? '/index.html' : url);
   const full = path.resolve(PUBLIC, '.' + file);
   if (!full.startsWith(PUBLIC + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
+  if (HIDDEN.has(path.basename(full)) || full.includes(path.sep + 'node_modules' + path.sep)) { res.writeHead(404); res.end('Not found'); return; }
   fs.readFile(full, (err, data) => {
     if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); res.end('Not found'); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(full)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
@@ -88,4 +91,4 @@ setInterval(() => {
   }
 }, 25000);
 
-server.listen(PORT, () => console.log(`Pedal Rush running on port ${PORT}`));
+server.listen(PORT, () => console.log(`Pedal Rush running on port ${PORT}, game file: ${fs.existsSync(path.join(PUBLIC, 'index.html')) ? path.join(PUBLIC, 'index.html') : 'MISSING index.html'}`));
