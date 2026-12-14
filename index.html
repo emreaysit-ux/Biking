@@ -97,6 +97,7 @@ body.touch #jump{bottom:auto;top:38%;left:50%;transform:translateX(-50%)}
 <div id="airh">IN THE AIR · <b id="ah1">FLIP</b> backflip · <b id="ah2">BRAKE</b> frontflip · <b>◀ ▶</b> spin</div>
 <div id="jump"><b>✓</b><span id="jd">↔ 0m</span><span id="jh">↕ 0m</span><span id="jt">⏱ 0s</span></div>
 <div id="big"></div>
+<div id="flc" hidden></div>
 <div id="gohint" hidden>HOLD <span id="gok">GO</span> TO RIDE</div>
 <div id="lbtag" hidden>LOOKING BACK</div>
 <div id="tools" hidden><button id="bcam" aria-label="Switch between first and third person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v11H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="camlbl">1ST PERSON</span></button><button id="brs" aria-label="Restart run">↺ RESTART</button><button id="bsnd" aria-label="Sound on or off">♪ ON</button><button id="blb" aria-label="Hold to look back">↩ LOOK BACK</button></div>
@@ -109,6 +110,7 @@ body.touch #jump{bottom:auto;top:38%;left:50%;transform:translateX(-50%)}
 #pad .col{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 #pad #kp{width:72px;height:72px;background:rgba(232,102,42,.8);font-size:20px;letter-spacing:.06em}
 #pad #kg{width:112px;height:112px;background:rgba(47,158,87,.85);font-size:34px;letter-spacing:.06em}#pad #kg.on{background:rgba(212,245,60,.95)}
+#flc{position:fixed;left:50%;top:20%;transform:translateX(-50%);font:800 clamp(30px,6vw,46px)/1 'Barlow Condensed';color:var(--lime);text-shadow:0 0 4px rgba(0,0,0,.8),0 3px 12px rgba(0,0,0,.5);pointer-events:none}
 #gohint{position:fixed;left:50%;top:58%;transform:translateX(-50%);font:800 24px 'Barlow Condensed';letter-spacing:.08em;color:#fff;background:rgba(20,24,20,.6);padding:6px 16px;border-radius:18px;pointer-events:none}
 #pad #kb{width:64px;height:64px;font-size:16px}
 #pad #klb{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1;gap:2px}#pad #klb svg{width:24px;height:24px}
@@ -861,7 +863,7 @@ function ride(r,inp,dt){
     if(r.me&&inp.steer===0&&Math.abs(r.lat)<HW+4){const q=P[Math.min(N-1,r.idx+Math.round(6+r.v*0.25))],tx=q.x+q.nx*clamp(r.lat*0.5,-HW*0.5,HW*0.5),tz=q.z+q.nz*clamp(r.lat*0.5,-HW*0.5,HW*0.5);r.h=wrapA(r.h+wrapA(Math.atan2(tx-r.x,tz-r.z)-r.h)*Math.min(1,dt*(2+r.v*0.09)));}}
   if(!r.air){
     const sl=slopeAt(r),sn=sl/Math.sqrt(1+sl*sl),on=Math.abs(r.lat)<=HW+0.3;
-    let a=inp.go?-G*sn-(on?CRR[0]:CRR[1])*G-0.0009*r.v*r.v+DRIVE:-8.5;
+    let a=inp.go?-G*sn-(on?CRR[0]:CRR[1])*G-0.0009*r.v*r.v+DRIVE:-8.5;if(inp.go&&r.v<7&&a<1.8)a=1.8;
     if(inp.brake)a-=9;
     r.v=Math.max(0,r.v+a*dt);r.pitch+=(Math.atan(-sl)-r.pitch)*Math.min(1,dt*10);
   }else{r.v-=0.0009*r.v*r.v*dt;r.pitch+=(Math.atan2(-r.vy,Math.max(r.v,1))*0.6-r.pitch)*Math.min(1,dt*3);}
@@ -875,7 +877,7 @@ function ride(r,inp,dt){
     const yPred=r.y+r.vy*dt-0.5*G*dt*dt;
     if(s.y<yPred-(0.06+0.7*r.v*dt)&&r.v>5){{const i1=Math.min(N-1,r.idx+2),i2=Math.min(N-1,r.idx+14),bs=(Y[i2]-Y[i1])/(Math.max(1,i2-i1));r.vy=Math.min(r.vy,bs*r.v+LVR);r.v=Math.min(r.v,Math.max(18,r.v*0.92));}r.air=true;r.airT=0;r.peak=0;r.lkP=false;r.lkB=inp.brake;r.lkS=!!inp.steer;r.flip=0;r.spin=0;r.flipV=0;r.spinV=0;if(r.me)airHint(true);r.ty=r.y;r.tx0=r.x;r.tz0=r.z;r.y=yPred;r.vy-=G*dt;}
     else{const rise=s.y-r.y,on=Math.abs(s.lat)<=HW+0.3;
-      if(rise>0.35+Math.hypot(r.x-ox,r.z-oz)*0.7){r.x=ox;r.z=oz;r.v*=0.6;s=surf(r.x,r.z,r.idx);r.idx=s.i;r.lat=s.lat;r.vy=0;r.y=s.y;}
+      if(rise>0.35+Math.hypot(r.x-ox,r.z-oz)*0.7){r.v=Math.max(Math.min(r.v,4),r.v*0.8);r.vy=0;r.y=s.y;const q=P[Math.min(N-1,r.idx+6)];r.h=wrapA(r.h+wrapA(Math.atan2(q.x-r.x,q.z-r.z)-r.h)*0.15);}
       else{r.vy=clamp(rise/dt,-40,on?LV:3.5);r.y=s.y;}}
   }else{
     r.vy-=G*dt;r.y+=r.vy*dt;r.airT+=dt;r.peak=Math.max(r.peak,r.y-s.y);
@@ -890,6 +892,7 @@ function ride(r,inp,dt){
   // trees
   {const cx=Math.floor(r.x/8),cz=Math.floor(r.z/8);out:for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=OBST.get(hk(cx+a,cz+b));if(L)for(const t of L){const d=Math.hypot(t.x-r.x,t.z-r.z);if(d>0&&d<t.r+0.35){r.v*=0.6;r.x+=(r.x-t.x)/d*0.4;r.z+=(r.z-t.z)/d*0.4;const q=P[Math.min(N-1,r.idx+8)];r.h=wrapA(r.h+wrapA(Math.atan2(q.x-r.x,q.z-r.z)-r.h)*0.5);break out;}}}}
   r.crank=0.4;
+  if(r.me&&inp.go&&!r.air&&r.crash<=0&&r.v<1.2){r.stuckT=(r.stuckT||0)+dt;if(r.stuckT>2.5){r.stuckT=0;respawn(r);flashBig('','BACK ON THE TRAIL',1.2);}}else r.stuckT=0;
   r.prog=r.idx/FIN;
 }
 function autoInput(b){
@@ -1028,16 +1031,16 @@ const fmtD=d=>(d<0?'-':'+')+fmt(Math.abs(d));
 let tricks=0,ahN=0;
 function airHint(on){const e=$('#airh');if(on&&ahN<6){if(!touch){$('#ah1').textContent='SPACE';$('#ah2').textContent='↓';}e.classList.add('on');}else e.classList.remove('on');if(!on)ahN++;}
 function landTricks(r){
-  const fl=r.flip||0,sp=r.spin||0,nf=Math.round(fl/TAU),ns=Math.round(sp/PI)/2,rf=Math.abs(fl-nf*TAU),rs=Math.abs(sp-Math.round(sp/PI)*PI);
+  const fl=r.flip||0,sp=r.spin||0,nf=Math.sign(fl)*Math.floor(Math.abs(fl)/TAU+0.15),ns=Math.round(sp/PI)/2,rf=Math.abs(fl-nf*TAU),rs=Math.abs(sp-Math.round(sp/PI)*PI);
   const res=fl-nf*TAU;
   if(Math.abs(res)>1.6){r.crashTxt='BAILED!';r.crash=2;r.v=0;r.vy=0;r.flip=res>0?1.75:-1.75;r.spin=0.5;r.flipV=r.spinV=0;$('#big').style.fontSize='';bigT=0;return;}
   r.flip=r.spin=r.flipV=r.spinV=0;
   const names=[],mult=['','','DOUBLE ','TRIPLE ','QUAD '];
-  const af=Math.abs(nf);if(af>0)names.push((mult[Math.min(af,4)]||af+'x ')+(nf<0?'BACKFLIP':'FRONTFLIP'));
+  const af=Math.abs(nf);if(af>0)names.push((af<=4?mult[af]:af+'x ')+(nf<0?'BACKFLIP':'FRONTFLIP'));
   const deg=Math.abs(Math.round(sp/PI))*180;if(deg>=360)names.push(deg+'');
   if(!names.length)return;
   if(rf>1.1||rs>1.1){flashBig('','SKETCHY LANDING',1);return;}
-  tricks+=names.length;$('#trk').textContent=tricks;flashBig(names.join(' + ')+'!','CLEAN LANDING',1.6);
+  tricks+=af+Math.floor(deg/360);$('#trk').textContent=tricks;flashBig(names.join(' + ')+'!','CLEAN LANDING',1.6);
   $('#big').style.fontSize='clamp(40px,9vw,84px)';setTimeout(()=>$('#big').style.fontSize='',1700);
 }
 function renderCard(){
@@ -1161,6 +1164,7 @@ function step(dt){
   hudT-=dt;
   if(me&&hudT<=0){hudT=0.06;
     $('#tmr').textContent=fmt(me.ft!=null?me.ft:raceT);
+    {const fc=me.air?Math.floor(Math.abs(me.flip||0)/TAU+0.15):0,sc=me.air?Math.floor(Math.abs(me.spin||0)/TAU+0.15):0,t=fc||sc?(fc?fc+(fc>1?' FLIPS':' FLIP'):'')+(fc&&sc?' + ':'')+(sc?sc*360+'°':''):'';const e=$('#flc');if(e.textContent!==t){e.textContent=t;e.hidden=!t;}}
     $('#gohint').hidden=!(mode==='race'&&me.ft==null&&me.v<2&&!keys.g&&me.crash<=0);if(!touch)$('#gok').textContent='W / ↑';
     $('#spd').textContent=Math.round(me.v*3.6);$('#spd').classList.toggle('max',me.v*3.6>=195);
     if(me.crash>0){$('#big').innerHTML='';$('#big').append(me.crashTxt||'BAILED!');const sm=document.createElement('small');sm.textContent='BACK IN '+Math.ceil(me.crash)+'…';$('#big').append(sm);}
