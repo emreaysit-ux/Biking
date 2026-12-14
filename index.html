@@ -97,6 +97,7 @@ body.touch #jump{bottom:auto;top:38%;left:50%;transform:translateX(-50%)}
 <div id="airh">IN THE AIR · <b id="ah1">FLIP</b> backflip · <b id="ah2">BRAKE</b> frontflip · <b>◀ ▶</b> spin</div>
 <div id="jump"><b>✓</b><span id="jd">↔ 0m</span><span id="jh">↕ 0m</span><span id="jt">⏱ 0s</span></div>
 <div id="big"></div>
+<div id="gohint" hidden>HOLD <span id="gok">GO</span> TO RIDE</div>
 <div id="lbtag" hidden>LOOKING BACK</div>
 <div id="tools" hidden><button id="bcam" aria-label="Switch between first and third person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v11H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="camlbl">1ST PERSON</span></button><button id="brs" aria-label="Restart run">↺ RESTART</button><button id="bsnd" aria-label="Sound on or off">♪ ON</button><button id="blb" aria-label="Hold to look back">↩ LOOK BACK</button></div>
 
@@ -105,7 +106,10 @@ body.touch #jump{bottom:auto;top:38%;left:50%;transform:translateX(-50%)}
 #pad .g{display:flex;gap:12px;align-items:end}
 #pad button{pointer-events:auto;touch-action:none;width:78px;height:78px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(20,24,20,.4);color:#fff;font:800 28px 'Barlow Condensed'}
 #pad button.on{background:rgba(212,245,60,.85);color:#1d211c}
-#pad #kp{width:108px;height:108px;background:rgba(232,102,42,.8);font-size:24px;letter-spacing:.06em}
+#pad .col{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#pad #kp{width:72px;height:72px;background:rgba(232,102,42,.8);font-size:20px;letter-spacing:.06em}
+#pad #kg{width:112px;height:112px;background:rgba(47,158,87,.85);font-size:34px;letter-spacing:.06em}#pad #kg.on{background:rgba(212,245,60,.95)}
+#gohint{position:fixed;left:50%;top:58%;transform:translateX(-50%);font:800 24px 'Barlow Condensed';letter-spacing:.08em;color:#fff;background:rgba(20,24,20,.6);padding:6px 16px;border-radius:18px;pointer-events:none}
 #pad #kb{width:64px;height:64px;font-size:16px}
 #pad #klb{width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1;gap:2px}#pad #klb svg{width:24px;height:24px}
 body.touch #blb{display:none}
@@ -117,7 +121,7 @@ body.touch #bcam{display:none}
 </style>
 <div id="pad" hidden>
   <div class="g"><button id="kl" aria-label="Steer left">◀</button><button id="kr" aria-label="Steer right">▶</button><button id="klb" aria-label="Hold to look back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><span>BACK</span></button></div>
-  <div class="g"><button id="kv" aria-label="Switch between first and third person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v11H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="kvl">3RD</span></button><button id="kb" aria-label="Brake">BRAKE</button><button id="kp" aria-label="Flip in the air">FLIP</button></div>
+  <div class="g"><button id="kv" aria-label="Switch between first and third person"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v11H3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span id="kvl">3RD</span></button><div class="col"><div class="g"><button id="kp" aria-label="Flip in the air">FLIP</button></div><div class="g"><button id="kb" aria-label="Brake">BRAKE</button><button id="kg" aria-label="Hold to ride">GO</button></div></div></div>
 </div>
 
 <style>
@@ -176,7 +180,7 @@ body.touch .keys{display:none}
   <label for="code">Room code</label>
   <div class="row"><input id="code" maxlength="20" autocomplete="off" autocapitalize="off"><button class="btn org" id="join">JOIN</button></div>
   <p class="note" id="onote">Everyone opens this page, types the same room code and taps Join. The first rider in the room starts the race.</p>
-  <p class="keys">Your bike speeds up by itself (up to 200 km/h) · ← → / A D steer · ↓ / S brake · in the air: ↑ / W / Space backflip, ↓ frontflip, ← → spin · C or V switch 1st / 3rd person · hold Q to look back · R restart</p>
+  <p class="keys">Hold ↑ / W to ride (up to 200 km/h) · ← → / A D steer · ↓ / S brake · in the air: Space / E backflip, ↓ frontflip, ← → spin · C or V switch 1st / 3rd person · hold Q to look back · R restart</p>
 </section>
 
 <section id="roomp" class="panel" hidden>
@@ -533,7 +537,7 @@ function buildSnow(){
   gate(10,MAPS.snow.start,'#7fd4ff','#1d2a3a');gate(FIN,'FINISH','#e8662a','#1d2a3a');trapGate(0xff7a1a);
 }
 /* ---------- extra maps ---------- */
-let LAVA=false,LV=11,MAPTICK=null;
+let LAVA=false,LV=11,LVR=5.5,MAPTICK=null;
 function genSEG(total,lmin,lmax,tmin,tmax,smin,smax){const S=[[50,0]];let h=0,sum=50;while(sum<total){const L=lmin+Math.floor(rnd()*(lmax-lmin));let t=(tmin+rnd()*(tmax-tmin))*(rnd()<0.5?-1:1);if(Math.abs(h+t)>1.3)t=-t;h+=t;S.push([L,t]);const s=smin+Math.floor(rnd()*(smax-smin));S.push([s,0]);sum+=L+s;}S.push([70,0]);return S;}
 function edgeLines(off,w,col,yo){const m=new T.MeshBasicMaterial({color:col});for(const sd of [-1,1]){const pos=[],idx=[];for(let i=0;i<N;i++){const p=P[i];for(const l of [sd*off-w,sd*off+w]){pos.push(p.x+p.nx*l,Y[i]+BANK[i]*l+(yo||0.06),p.z+p.nz*l);}}
   for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);const me=new T.Mesh(g,m);me.material.side=T.DoubleSide;W_(me);}}
@@ -643,7 +647,7 @@ function buildCandy(){
 }
 /* Moon Base */
 function buildMoon(){
-  HW=5;WALL=165;CRR=[0.01,0.04];FOLLOW=false;seed=1969;G=3.4;LV=8;
+  HW=5;WALL=165;CRR=[0.01,0.04];FOLLOW=false;seed=1969;G=3.4;LV=8;LVR=4.6;
   makePath(genSEG(2250,100,160,0.4,1.0,50,100),18);
   let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;for(const p of P){bx0=Math.min(bx0,p.x);bx1=Math.max(bx1,p.x);bz0=Math.min(bz0,p.z);bz1=Math.max(bz1,p.z);}
   const CR=[];for(let k=0;k<90;k++)CR.push([bx0-150+rnd()*(bx1-bx0+300),bz0-150+rnd()*(bz1-bz0+300),8+rnd()*40,1+rnd()*5]);
@@ -673,7 +677,7 @@ function buildMoon(){
 function buildMap(id){
   if(!MAPS[id])id='forest';
   clearWorld();MAP=id;
-  G=9.8;LV=11;LAVA=false;MAPTICK=null;
+  G=9.8;LV=11;LVR=5.5;LAVA=false;MAPTICK=null;
   ({forest:buildForest,city:buildCity,snow:buildSnow,desert:buildDesert,volcano:buildVolcano,neon:buildNeon,candy:buildCandy,moon:buildMoon})[id]();mapFX(id);
   if(id!=='forest'){/* no log ride */}
   const m=MAPS[id];
@@ -857,7 +861,7 @@ function ride(r,inp,dt){
     if(r.me&&inp.steer===0&&Math.abs(r.lat)<HW+4){const q=P[Math.min(N-1,r.idx+Math.round(6+r.v*0.25))],tx=q.x+q.nx*clamp(r.lat*0.5,-HW*0.5,HW*0.5),tz=q.z+q.nz*clamp(r.lat*0.5,-HW*0.5,HW*0.5);r.h=wrapA(r.h+wrapA(Math.atan2(tx-r.x,tz-r.z)-r.h)*Math.min(1,dt*(2+r.v*0.09)));}}
   if(!r.air){
     const sl=slopeAt(r),sn=sl/Math.sqrt(1+sl*sl),on=Math.abs(r.lat)<=HW+0.3;
-    let a=-G*sn-(on?CRR[0]:CRR[1])*G-0.0009*r.v*r.v+DRIVE;
+    let a=inp.go?-G*sn-(on?CRR[0]:CRR[1])*G-0.0009*r.v*r.v+DRIVE:-8.5;
     if(inp.brake)a-=9;
     r.v=Math.max(0,r.v+a*dt);r.pitch+=(Math.atan(-sl)-r.pitch)*Math.min(1,dt*10);
   }else{r.v-=0.0009*r.v*r.v*dt;r.pitch+=(Math.atan2(-r.vy,Math.max(r.v,1))*0.6-r.pitch)*Math.min(1,dt*3);}
@@ -869,7 +873,7 @@ function ride(r,inp,dt){
   if(LAVA&&!r.air&&r.crash<=0&&Math.abs(r.lat)>HW+5.6){r.crash=2;r.v=0;r.vy=0;r.crashTxt='TOO HOT!';r.flip=1.2;r.spin=0.4;if(r.obj)burst(r,30,3);}
   if(!r.air){
     const yPred=r.y+r.vy*dt-0.5*G*dt*dt;
-    if(s.y<yPred-(0.06+0.7*r.v*dt)&&r.v>5){r.air=true;r.airT=0;r.peak=0;r.lkP=false;r.lkB=inp.brake;r.lkS=!!inp.steer;r.flip=0;r.spin=0;r.flipV=0;r.spinV=0;if(r.me)airHint(true);r.ty=r.y;r.tx0=r.x;r.tz0=r.z;r.y=yPred;r.vy-=G*dt;}
+    if(s.y<yPred-(0.06+0.7*r.v*dt)&&r.v>5){{const i1=Math.min(N-1,r.idx+2),i2=Math.min(N-1,r.idx+14),bs=(Y[i2]-Y[i1])/(Math.max(1,i2-i1));r.vy=Math.min(r.vy,bs*r.v+LVR);r.v=Math.min(r.v,Math.max(18,r.v*0.92));}r.air=true;r.airT=0;r.peak=0;r.lkP=false;r.lkB=inp.brake;r.lkS=!!inp.steer;r.flip=0;r.spin=0;r.flipV=0;r.spinV=0;if(r.me)airHint(true);r.ty=r.y;r.tx0=r.x;r.tz0=r.z;r.y=yPred;r.vy-=G*dt;}
     else{const rise=s.y-r.y,on=Math.abs(s.lat)<=HW+0.3;
       if(rise>0.35+Math.hypot(r.x-ox,r.z-oz)*0.7){r.x=ox;r.z=oz;r.v*=0.6;s=surf(r.x,r.z,r.idx);r.idx=s.i;r.lat=s.lat;r.vy=0;r.y=s.y;}
       else{r.vy=clamp(rise/dt,-40,on?LV:3.5);r.y=s.y;}}
@@ -894,7 +898,7 @@ function autoInput(b){
   const da=wrapA(Math.atan2(tx-b.x,tz-b.z)-b.h);
   let turn=0;for(let k=6;k<=40;k+=6)turn=Math.max(turn,Math.abs(wrapA(P[Math.min(N-1,b.idx+k)].h-P[b.idx].h)));
   const target=clamp((b.cap||VTOP)-turn*20,8,b.cap||VTOP);
-  return {pedal:b.v<target,steer:clamp(-da*2.6,-1,1),brake:b.v>target+2.5};
+  return {go:b.v<target,pedal:false,steer:clamp(-da*2.6,-1,1),brake:b.v>target+2.5};
 }
 
 /* ---------- state ---------- */
@@ -911,13 +915,13 @@ function beginRun(){tricks=0;$('#trk').textContent='0';RB=BEST?JSON.parse(JSON.s
 function startSolo(){online=false;raceId=null;clearRiders();me=newRider({name:myName(),color:myColor,me:true},0);riders=[me];beginRun();}
 
 /* ---------- input ---------- */
-const keys={l:false,r:false,p:false,b:false,lb:false};
-const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'p',KeyW:'p',Space:'p',ArrowDown:'b',KeyS:'b',KeyQ:'lb'};
+const keys={l:false,r:false,p:false,b:false,lb:false,g:false};
+const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',Space:'p',KeyE:'p',ArrowDown:'b',KeyS:'b',KeyQ:'lb'};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=KM[e.code];if(k){keys[k]=true;e.preventDefault();}
   if((e.code==='KeyC'||e.code==='KeyV')&&me)toggleCam();if(e.code==='KeyM')toggleSnd();if(e.code==='KeyR'&&me&&!online&&mode!=='demo')startSolo();});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
-[['#kl','l'],['#kr','r'],['#kp','p'],['#kb','b'],['#klb','lb'],['#blb','lb']].forEach(([id,k])=>{const b=$(id);
+[['#kl','l'],['#kr','r'],['#kp','p'],['#kb','b'],['#kg','g'],['#klb','lb'],['#blb','lb']].forEach(([id,k])=>{const b=$(id);
   const on=e=>{e.preventDefault();keys[k]=true;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}};
   const off=()=>{keys[k]=false;b.classList.remove('on');};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault());});
@@ -1022,7 +1026,7 @@ function sendState(force){if(!R||!me)return;const t=performance.now();if(!force&
 const fmt=t=>{if(t==null)return '—';const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(3);};
 const fmtD=d=>(d<0?'-':'+')+fmt(Math.abs(d));
 let tricks=0,ahN=0;
-function airHint(on){const e=$('#airh');if(on&&ahN<6){if(!touch){$('#ah1').textContent='↑';$('#ah2').textContent='↓';}e.classList.add('on');}else e.classList.remove('on');if(!on)ahN++;}
+function airHint(on){const e=$('#airh');if(on&&ahN<6){if(!touch){$('#ah1').textContent='SPACE';$('#ah2').textContent='↓';}e.classList.add('on');}else e.classList.remove('on');if(!on)ahN++;}
 function landTricks(r){
   const fl=r.flip||0,sp=r.spin||0,nf=Math.round(fl/TAU),ns=Math.round(sp/PI)/2,rf=Math.abs(fl-nf*TAU),rs=Math.abs(sp-Math.round(sp/PI)*PI);
   const res=fl-nf*TAU;
@@ -1095,7 +1099,7 @@ function step(dt){
   for(const r of riders){
     let inp;
     if(r.bot||(r.me&&r.ft!=null)){if(r.me&&r.ft!=null)r.cap=8;inp=autoInput(r);}
-    else inp={pedal:mode==='race'&&keys.p,steer:mode==='race'?(keys.r?1:0)-(keys.l?1:0):0,brake:keys.b||mode==='count'};
+    else inp={go:mode==='race'&&keys.g,pedal:mode==='race'&&keys.p,steer:mode==='race'?(keys.r?1:0)-(keys.l?1:0):0,brake:keys.b||mode==='count'};
     if(mode!=='count'){const sub=Math.max(1,Math.ceil(dt/0.0167));for(let k=0;k<sub;k++)ride(r,inp,dt/sub);trailFX(r,dt,inp.brake&&r.v>8);}
     if(mode==='demo'&&r.idx>=N-12){const i=14,p=P[i];r.x=p.x;r.z=p.z;r.y=surf(p.x,p.z,i).y;r.h=p.h;r.idx=i;r.v=6;camS.init=false;}
   }
@@ -1157,6 +1161,7 @@ function step(dt){
   hudT-=dt;
   if(me&&hudT<=0){hudT=0.06;
     $('#tmr').textContent=fmt(me.ft!=null?me.ft:raceT);
+    $('#gohint').hidden=!(mode==='race'&&me.ft==null&&me.v<2&&!keys.g&&me.crash<=0);if(!touch)$('#gok').textContent='W / ↑';
     $('#spd').textContent=Math.round(me.v*3.6);$('#spd').classList.toggle('max',me.v*3.6>=195);
     if(me.crash>0){$('#big').innerHTML='';$('#big').append(me.crashTxt||'BAILED!');const sm=document.createElement('small');sm.textContent='BACK IN '+Math.ceil(me.crash)+'…';$('#big').append(sm);}
     else if(mode==='count')$('#big').textContent=String(Math.ceil(countT));else if(mode==='race'&&raceT<0.8&&bigT<=0)$('#big').textContent='GO!';else if(bigT<=0)$('#big').textContent='';
